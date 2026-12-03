@@ -76,7 +76,7 @@ Araç parametreleri:
 | `talimat` | Neon'dan ne istendiği |
 | `dosyalar` | Çalışma dizinine göre göreli dosya yolları; içerikleri isteme gömülür |
 | `diff_araligi` | `git diff` aralığı, ör. `main...HEAD`, `HEAD~1` |
-| `calisma_dizini` | Depo kökü; verilmezse sunucunun çalıştığı klasör |
+| `calisma_dizini` | Depo kökü; verilmezse Claude Code'un proje klasörü (`CLAUDE_PROJECT_DIR`), o da yoksa sunucunun çalıştığı klasör |
 | `model` | `gemini-4-neon-low`, `-medium`, `-high` (varsayılan) ya da `-xhigh` |
 | `zaman_asimi_sn` | Cevap için en fazla bekleme (varsayılan 900 sn) |
 
@@ -84,8 +84,9 @@ Sınırlar: tek dosya 200 bin, istemin tamamı 600 bin karakter.
 
 ## Ayarlar
 
-Plugin kurulumunda sorulur, sonra `claude plugin configure neon-review` ile değiştirilir. Boş bırakılan değer
-varsayılan sayılır.
+Kurulumda `--config` ile verilir ya da sonradan Claude Code içinde `/plugin configure neon-review@neon-review-mcp`
+ile değiştirilir (`claude plugin configure neon-review` hangilerinin ayarlanmadığını gösterir). Boş ya da hiç
+ayarlanmamış değer varsayılan sayılır.
 
 | Plugin ayarı | Ortam değişkeni (plugin'siz kurulum) | Varsayılan | Ne |
 |---|---|---|---|
@@ -95,7 +96,8 @@ varsayılan sayılır.
 
 Örnek: `claude plugin install neon-review@neon-review-mcp --config haric_klasorler=data,ham_veri`
 
-`calisma_dizini` verilmezse Claude Code'un açık olduğu proje klasörü (`CLAUDE_PROJECT_DIR`) kullanılır.
+`calisma_dizini` verilmezse Claude Code'un açık olduğu proje klasörü (`CLAUDE_PROJECT_DIR`), o da yoksa sunucunun
+çalıştığı klasör kullanılır.
 
 Neon'un sistem istemi Türkçe ve dil / yazım ayrıntısını bulgu olarak yazmamasını söylüyor; değiştirmek için
 `server.py`'deki `SISTEM` metnini düzenle.

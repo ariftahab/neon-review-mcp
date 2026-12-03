@@ -45,7 +45,8 @@
       "env": {
         "NEON_MODEL": "${user_config.model}",
         "NEON_HARIC_KLASORLER": "${user_config.haric_klasorler}",
-        "AGY_PATH": "${user_config.agy_path}"
+        "AGY_PATH": "${user_config.agy_path}",
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
       }
     }
   }
