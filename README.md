@@ -29,7 +29,7 @@ Tek dosya (`server.py`), bağımlılıkları dosyanın başında (PEP 723). `uv`
 ## Kurulum
 
 Gerekenler: [uv](https://docs.astral.sh/uv/), [Claude Code](https://claude.com/claude-code), Gemini 4 Neon'a
-erişimi olan bir Antigravity hesabı ve bu depoya GitHub okuma erişimi.
+erişimi olan bir Antigravity hesabı.
 
 1. **Antigravity CLI'yi (`agy`) kur.** Windows:
    ```powershell
@@ -50,8 +50,6 @@ erişimi olan bir Antigravity hesabı ve bu depoya GitHub okuma erişimi.
    ```powershell
    claude plugin install neon-review@neon-review-mcp
    ```
-   Depo private olduğu için Claude Code git'i senin GitHub kimliğinle çalıştırır. HTTPS kullanıyorsan önce
-   `gh auth login` ve `gh auth setup-git` yap.
 4. **Kontrol et:** yeni bir Claude Code oturumunda `/mcp` listesinde `plugin:neon-review:neon` görünmeli.
    Aracın tam adı `mcp__plugin_neon-review_neon__neon_review` (izin kuralı yazacaksan bu adı kullan).
 
