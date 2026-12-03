@@ -122,3 +122,34 @@ def test_agy_bulunamazsa_acik_hata(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "AGY_WINGET", tmp_path / "o-da-yok.exe")
     with pytest.raises(RuntimeError, match="agy bulunamadı"):
         server._agy()
+
+
+# ------------------------------------------------------------------ plugin ayarları
+@pytest.mark.parametrize("deger, beklenen", [
+    (None, None), ("", None), ("  ", None), ("${user_config.model}", None), ("gemini-4-neon-low", "gemini-4-neon-low"),
+])
+def test_ayar_bos_ve_cozulmemis_degeri_yok_sayar(monkeypatch, deger, beklenen):
+    if deger is None:
+        monkeypatch.delenv("NEON_X", raising=False)
+    else:
+        monkeypatch.setenv("NEON_X", deger)
+    assert server._ayar("NEON_X") == beklenen
+
+
+def test_cozulmemis_haric_klasor_varsayilana_doner(monkeypatch):
+    monkeypatch.setenv("NEON_HARIC_KLASORLER", "${user_config.haric_klasorler}")
+    assert server._yasak_mi(PurePath("data/x.csv")) is not None
+
+
+def test_calisma_dizini_claude_project_dir(depo, monkeypatch):
+    yakalanan = {}
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(depo))
+    monkeypatch.setattr(server, "_agy", lambda: "agy")
+
+    def sahte_run(komut, **kw):
+        yakalanan["istem"] = json.loads(kw["input"].decode("utf-8"))["message"]["content"]
+        return _Sahte(json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": "ok"}}) + "\n")
+
+    monkeypatch.setattr(server.subprocess, "run", sahte_run)
+    server.neon_review("x", dosyalar=["src/a.py"])
+    assert "print('a')" in yakalanan["istem"]

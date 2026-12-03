@@ -1,0 +1,52 @@
+{
+  "name": "neon-review",
+  "displayName": "Neon review",
+  "description": "Claude Code'dan Antigravity CLI (agy) üzerinden Gemini 4 Neon'a kod ve doküman review'ı yaptırır.",
+  "author": {
+    "name": "Arif Taha Bülbül"
+  },
+  "repository": "https://github.com/ariftahab/neon-review-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "review",
+    "gemini",
+    "antigravity"
+  ],
+  "userConfig": {
+    "model": {
+      "type": "string",
+      "title": "Varsayılan model",
+      "description": "agy model kimliği: gemini-4-neon-low, -medium, -high ya da -xhigh.",
+      "default": "gemini-4-neon-high"
+    },
+    "haric_klasorler": {
+      "type": "string",
+      "title": "Hariç klasörler",
+      "description": "Virgülle ayrılmış, review'a hiç girmeyecek proje klasörleri. .git, .venv, .ssh gibi klasörler her zaman hariç.",
+      "default": "data"
+    },
+    "agy_path": {
+      "type": "string",
+      "title": "agy yolu (isteğe bağlı)",
+      "description": "agy PATH'te ya da Windows winget klasöründe değilse tam yolu. Boş bırakılabilir.",
+      "default": ""
+    }
+  },
+  "mcpServers": {
+    "neon": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--script",
+        "${CLAUDE_PLUGIN_ROOT}/server.py"
+      ],
+      "env": {
+        "NEON_MODEL": "${user_config.model}",
+        "NEON_HARIC_KLASORLER": "${user_config.haric_klasorler}",
+        "AGY_PATH": "${user_config.agy_path}"
+      }
+    }
+  }
+}

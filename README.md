@@ -29,25 +29,38 @@ Tek dosya (`server.py`), bağımlılıkları dosyanın başında (PEP 723). `uv`
 ## Kurulum
 
 Gerekenler: [uv](https://docs.astral.sh/uv/), [Claude Code](https://claude.com/claude-code), Gemini 4 Neon'a
-erişimi olan bir Antigravity hesabı.
+erişimi olan bir Antigravity hesabı ve bu depoya GitHub okuma erişimi.
 
 1. **Antigravity CLI'yi (`agy`) kur.** Windows:
    ```powershell
    winget install --id Google.AntigravityCLI --exact
    ```
-   Diğer platformlarda Antigravity belgelerindeki kurulum yolunu kullan. `agy` PATH'te değilse yolunu `AGY_PATH`
-   ortam değişkenine yaz (Windows'ta winget klasörü kendiliğinden bulunur).
+   Diğer platformlarda Antigravity belgelerindeki kurulum yolunu kullan. `agy` PATH'te değilse yolunu kurulumda
+   `agy_path` ayarına yaz (Windows'ta winget klasörü kendiliğinden bulunur).
 2. **Antigravity'de oturum aç.** `agy` masaüstü uygulamasının oturumunu kullanır; giriş yapılmışsa ayrıca bir şey
    gerekmez.
-3. **Depoyu klonla ve Claude Code'a ekle** (user scope: bütün projelerde geçerli):
-   ```powershell
-   claude mcp add --scope user neon -- uv run --quiet --script C:/yol/neon-review-mcp/server.py
+3. **Plugin'i kur.** Claude Code oturumunda:
    ```
-4. **Kontrol et:**
-   ```powershell
-   claude mcp get neon
+   /plugin install neon-review --marketplace ariftahab/neon-review-mcp
    ```
-   `Status: ✔ Connected` görünmeli. Araç yeni açılan Claude Code oturumlarında kullanılabilir.
+   ya da terminalde iki adımda:
+   ```powershell
+   claude plugin marketplace add ariftahab/neon-review-mcp
+   ```
+   ```powershell
+   claude plugin install neon-review@neon-review-mcp
+   ```
+   Depo private olduğu için Claude Code git'i senin GitHub kimliğinle çalıştırır. HTTPS kullanıyorsan önce
+   `gh auth login` ve `gh auth setup-git` yap.
+4. **Kontrol et:** yeni bir Claude Code oturumunda `/mcp` listesinde `plugin:neon-review:neon` görünmeli.
+   Aracın tam adı `mcp__plugin_neon-review_neon__neon_review` (izin kuralı yazacaksan bu adı kullan).
+
+Güncelleme: `claude plugin update neon-review`. Kaldırma: `claude plugin uninstall neon-review`.
+
+**Plugin olmadan** (yalnız MCP sunucusu olarak) da eklenebilir:
+```powershell
+claude mcp add --scope user neon -- uv run --quiet --script C:/yol/neon-review-mcp/server.py
+```
 
 ## Kullanım
 
@@ -71,18 +84,18 @@ Sınırlar: tek dosya 200 bin, istemin tamamı 600 bin karakter.
 
 ## Ayarlar
 
-Hepsi isteğe bağlı ortam değişkeni. `claude mcp add` ile `-e` vererek ayarlanır:
+Plugin kurulumunda sorulur, sonra `claude plugin configure neon-review` ile değiştirilir. Boş bırakılan değer
+varsayılan sayılır.
 
-| Değişken | Varsayılan | Ne |
-|---|---|---|
-| `AGY_PATH` | PATH'teki `agy`, sonra winget klasörü | `agy`'nin yolu |
-| `NEON_MODEL` | `gemini-4-neon-high` | Varsayılan model |
-| `NEON_HARIC_KLASORLER` | `data` | Virgülle ayrılmış, isteme girmeyecek proje klasörleri. Sabit liste (`.git`, `.ssh` …) her zaman geçerli. |
+| Plugin ayarı | Ortam değişkeni (plugin'siz kurulum) | Varsayılan | Ne |
+|---|---|---|---|
+| `model` | `NEON_MODEL` | `gemini-4-neon-high` | Varsayılan model |
+| `haric_klasorler` | `NEON_HARIC_KLASORLER` | `data` | Virgülle ayrılmış, isteme girmeyecek proje klasörleri. Sabit liste (`.git`, `.ssh` …) her zaman geçerli. |
+| `agy_path` | `AGY_PATH` | PATH'teki `agy`, sonra winget klasörü | `agy`'nin yolu |
 
-Örnek:
-```powershell
-claude mcp add --scope user neon -e NEON_HARIC_KLASORLER=data,ham_veri -- uv run --quiet --script C:/yol/neon-review-mcp/server.py
-```
+Örnek: `claude plugin install neon-review@neon-review-mcp --config haric_klasorler=data,ham_veri`
+
+`calisma_dizini` verilmezse Claude Code'un açık olduğu proje klasörü (`CLAUDE_PROJECT_DIR`) kullanılır.
 
 Neon'un sistem istemi Türkçe ve dil / yazım ayrıntısını bulgu olarak yazmamasını söylüyor; değiştirmek için
 `server.py`'deki `SISTEM` metnini düzenle.

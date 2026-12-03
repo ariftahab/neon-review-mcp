@@ -15,6 +15,7 @@ Ayarlar (ortam değişkeni, hepsi isteğe bağlı):
   AGY_PATH                agy'nin yolu (PATH'te ya da winget klasöründe değilse)
   NEON_MODEL              varsayılan model (varsayılan: gemini-4-neon-high)
   NEON_HARIC_KLASORLER    virgülle ayrılmış, isteme girmeyecek klasör adları (varsayılan: data)
+Boş değer varsayılan sayılır (plugin userConfig'i boş bırakılınca).
 
 Çalıştırma: uv run --script server.py   (Claude Code bunu stdio MCP sunucusu olarak başlatır)
 """
@@ -32,7 +33,13 @@ from mcp.types import ToolAnnotations
 
 AGY_WINGET = (Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft/WinGet/Packages"
               / "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe/agy.exe")
-VARSAYILAN_MODEL = os.environ.get("NEON_MODEL", "gemini-4-neon-high")
+def _ayar(ad: str) -> str | None:
+    """Ortam değişkeni; boş ya da çözülmemiş plugin değişkeni (${user_config.x}) ise None."""
+    deger = (os.environ.get(ad) or "").strip()
+    return None if not deger or deger.startswith("${") else deger
+
+
+VARSAYILAN_MODEL = _ayar("NEON_MODEL") or "gemini-4-neon-high"
 DOSYA_SINIRI = 200_000          # tek dosya, karakter
 TOPLAM_SINIR = 600_000          # istemin tamamı, karakter
 
@@ -44,7 +51,7 @@ YASAK_UZANTI = {".pem", ".key", ".p12", ".pfx", ".p8", ".jks", ".keystore", ".kd
 
 
 def _haric_klasorler() -> set[str]:
-    ek = os.environ.get("NEON_HARIC_KLASORLER", "data")
+    ek = _ayar("NEON_HARIC_KLASORLER") or "data"
     return SABIT_KLASOR | {k.strip().lower() for k in ek.split(",") if k.strip()}
 
 
@@ -61,7 +68,7 @@ mcp = MCPServer("neon", instructions="neon_review: Gemini 4 Neon'a (Antigravity 
 
 
 def _agy() -> str:
-    for aday in (os.environ.get("AGY_PATH"), shutil.which("agy"), str(AGY_WINGET)):
+    for aday in (_ayar("AGY_PATH"), shutil.which("agy"), str(AGY_WINGET)):
         if aday and (Path(aday).is_file() or shutil.which(aday)):
             return aday
     raise RuntimeError("agy bulunamadı. Antigravity CLI'yi kur (Windows: 'winget install --id Google.AntigravityCLI "
@@ -138,11 +145,12 @@ def neon_review(talimat: str, dosyalar: list[str] | None = None, diff_araligi: s
     dosyalar: calisma_dizini'ne göre göreli dosya yolları; içerikleri isteme gömülür. Çalışma dizini dışındaki,
               hariç klasörlerdeki (varsayılan data/) ve sır içerebilecek dosyalar atlanır.
     diff_araligi: git diff aralığı, ör. "main...HEAD" ya da "HEAD~1"; aynı dosyalar diff'ten de çıkarılır.
-    calisma_dizini: depo kökü; verilmezse sunucunun çalıştığı klasör.
+    calisma_dizini: depo kökü; verilmezse Claude Code'un proje klasörü (CLAUDE_PROJECT_DIR), o da yoksa sunucunun
+                    çalıştığı klasör.
     model: agy model kimliği (ör. gemini-4-neon-low|medium|high|xhigh).
     zaman_asimi_sn: Neon'un cevap için en fazla bekleyeceği süre. Uzun istemlerde birkaç dakika sürebilir.
     """
-    kok = Path(calisma_dizini or os.getcwd()).resolve()
+    kok = Path(calisma_dizini or _ayar("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
     istem, atlanan = _istem(kok, talimat, dosyalar, diff_araligi)
     if len(istem) > TOPLAM_SINIR:
         return f"İstem çok uzun ({len(istem)} karakter, sınır {TOPLAM_SINIR}). Dosya sayısını ya da diff aralığını daralt."

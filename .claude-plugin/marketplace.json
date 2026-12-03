@@ -1,0 +1,12 @@
+{
+  "name": "neon-review-mcp",
+  "description": "Neon review plugin'i",
+  "owner": { "name": "Arif Taha Bülbül" },
+  "plugins": [
+    {
+      "name": "neon-review",
+      "source": "./",
+      "description": "Claude Code'dan Antigravity CLI (agy) üzerinden Gemini 4 Neon'a kod ve doküman review'ı yaptırır."
+    }
+  ]
+}
